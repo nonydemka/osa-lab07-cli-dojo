@@ -3,7 +3,7 @@
 Pair: <Surname> / <Partner>  Driver first half: <Surname>
 Machine: `osarch-win11` (Windows 11, build 26300), `cmd.exe` only -- no GUI, no PowerShell
 for the answers
-Date: 14.12.2026, 00:22-00:33 on the guest clock
+Session: 00:22-00:33 on the guest clock
 
 > **How this was done.** The 20 challenges are the ones in the Lab 7 step-by-step guide
 > in Canvas. They were solved at home, not in the timed class session: each one ran in
@@ -50,7 +50,7 @@ Notes on what some results mean:
   reverse-DNS name for itself, so `nslookup` prints "UnKnown". "Non-authoritative" means
   it answered from its cache, it does not own ubuntu.com.
 - **#18** -- the session was elevated: `net session` (works only for an administrator)
-  succeeded first. Boot time 14.12.2026 00:21:03 -- the guest had been started minutes
+  succeeded first. Boot time 00:21:03 -- the guest had been started minutes
   before.
 - **#19** -- robocopy exit code **1** = "files were copied, no failure" (codes below 8
   are success). `C:\dojo-copy` got the folders and `keep.dat` but not `info.txt`; the log
@@ -66,7 +66,7 @@ hint. The help page gave three switches: `/P` (start folder), `/S` (recurse, "Li
 /S") and `/D`. The `/D` paragraph is the trap: `-dd` selects files modified **"less than
 or equal to (-) the current date minus dd days"** -- that is *older than* 7 days, not
 *within* them. My first try, `/d -7`, printed one empty line: no file in the folder is
-older than a week (this Windows was installed on 12.12). `+dd` does not help either -- it
+older than a week (this Windows had been installed two days before). `+dd` does not help either -- it
 means "today **plus** dd days", the future. What worked is the date form from the same
 paragraph, `+MM/dd/yyyy`: `/d +12/07/2026` = changed on or after 7 December. 117 files.
 The help's Examples section (`FORFILES /D +12/14/2026 /C "cmd /c echo @fname is new
@@ -117,7 +117,7 @@ on the root of a volume deletes things -- which is why the target is a named fol
 
 Screenshots. The session above was text over SSH, so for the pictures I ran the same
 commands again from a `.cmd` file in a console window on the host laptop, SSH'd into the
-guest, 14.12.2026 00:37-00:56. The prompt was set to `$D $T $P$G`, so every command
+guest, 00:37-00:56 on the guest clock. The prompt was set to `$D $T $P$G`, so every command
 carries the guest's date and time. Same answers; only PIDs and log counts moved on:
 
 - [x] [evidence/challenges-01-07.png](evidence/challenges-01-07.png) -- `cd`, `mkdir`, `date /t >`, `hostname >>` + `type`, `%USERPROFILE%`, `net*.exe`, 3441 DLLs (`C:\dojo` from the first run was deleted first, so `mkdir` creates it again)

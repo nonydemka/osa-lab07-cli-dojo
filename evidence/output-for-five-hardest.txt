@@ -1,0 +1,215 @@
+# Lab 7 -- CLI dojo, osarch-win11 (Windows 11, build 26300), cmd.exe over SSH from the host laptop
+# Each block: challenge number, the guest clock when it started, the challenge text, then every
+# command exactly as typed (the cmd.exe echo "C:\Users\nonydemka>...") with its output.
+# cmd.exe adds "1>" to redirections in its echo: "date /t > f" is shown as "date /t  1>f".
+# The five hardest: #12, #15 (three tries), #17, #19, #20. Full session: session.txt.
+
+==================== #12 at 00:24:29 (guest clock) -- Show the route to 8.8.8.8 without name lookups.
+
+C:\Users\nonydemka>tracert -d -h 12 -w 1000 8.8.8.8 
+
+Tracing route to 8.8.8.8 over a maximum of 12 hops
+
+  1    90 ms    90 ms    89 ms  8.8.8.8 
+
+Trace complete.
+
+==================== #15 at 00:25:07 (guest clock) -- Start Notepad, then end it from the command line.
+
+C:\Users\nonydemka>start notepad 
+
+C:\Users\nonydemka>tasklist /fi "imagename eq notepad.exe" 
+
+Image Name                     PID Session Name        Session#    Mem Usage
+========================= ======== ================ =========== ============
+Notepad.exe                   3616 Services                   0      5,784 K
+
+C:\Users\nonydemka>taskkill /im notepad.exe 
+ERROR: The process "Notepad.exe" with PID 3616 could not be terminated.
+Reason: This process can only be terminated forcefully (with /F option).
+
+C:\Users\nonydemka>tasklist /fi "imagename eq notepad.exe" 
+
+Image Name                     PID Session Name        Session#    Mem Usage
+========================= ======== ================ =========== ============
+Notepad.exe                   3616 Services                   0     17,588 K
+Notepad.exe                   2632 Services                   0     16,768 K
+
+==================== #15 at 00:25:36 (guest clock) -- Start Notepad, then end it from the command line (second try, with /f).
+
+C:\Users\nonydemka>taskkill /f /im notepad.exe 
+ERROR: The process "notepad.exe" not found.
+
+C:\Users\nonydemka>tasklist /fi "imagename eq notepad.exe" 
+INFO: No tasks are running which match the specified criteria.
+
+==================== #15 at 00:26:00 (guest clock) -- Start Notepad, then end it from the command line (third try: start and kill in one session).
+
+C:\Users\nonydemka>start notepad 
+
+C:\Users\nonydemka>timeout /t 2 /nobreak  1>nul 
+ERROR: Input redirection is not supported, exiting the process immediately.
+
+C:\Users\nonydemka>tasklist /fi "imagename eq notepad.exe" 
+
+Image Name                     PID Session Name        Session#    Mem Usage
+========================= ======== ================ =========== ============
+Notepad.exe                   4072 Services                   0     17,680 K
+Notepad.exe                   3916 Services                   0     46,668 K
+
+C:\Users\nonydemka>taskkill /f /im notepad.exe 
+SUCCESS: The process "Notepad.exe" with PID 4072 has been terminated.
+SUCCESS: The process "Notepad.exe" with PID 3916 has been terminated.
+SUCCESS: The process "Notepad.exe" with PID 1496 has been terminated.
+
+C:\Users\nonydemka>tasklist /fi "imagename eq notepad.exe" 
+
+Image Name                     PID Session Name        Session#    Mem Usage
+========================= ======== ================ =========== ============
+Notepad.exe                   1496 Services                   0         32 K
+
+==================== #17 at 00:26:16 (guest clock) -- Read the help. List the files in C:\Windows\Logs (and below) changed in the last 7 days -- step 1: the help page.
+
+C:\Users\nonydemka>forfiles /? 
+
+FORFILES [/P pathname] [/M searchmask] [/S]
+         [/C command] [/D [+ | -] {MM/dd/yyyy | dd}]
+
+Description:
+    Selects a file (or set of files) and executes a 
+    command on that file. This is helpful for batch jobs.
+
+Parameter List:
+    /P    pathname      Indicates the path to start searching.
+                        The default folder is the current working
+                        directory (.).
+
+    /M    searchmask    Searches files according to a searchmask.
+                        The default searchmask is '*' .
+
+    /S                  Instructs forfiles to recurse into
+                        subdirectories. Like "DIR /S".
+
+    /C    command       Indicates the command to execute for each file.
+                        Command strings should be wrapped in double
+                        quotes. 
+
+                        The default command is "cmd /c echo @file".
+
+                        The following variables can be used in the
+                        command string:
+                        @file    - returns the name of the file.
+                        @fname   - returns the file name without
+                                   extension.
+                        @ext     - returns only the extension of the
+                                   file.
+                        @path    - returns the full path of the file.
+                        @relpath - returns the relative path of the
+                                   file.
+                        @isdir   - returns "TRUE" if a file type is
+                                   a directory, and "FALSE" for files.
+                        @fsize   - returns the size of the file in
+                                   bytes.
+                        @fdate   - returns the last modified date of the
+                                   file.
+                        @ftime   - returns the last modified time of the
+                                   file.
+
+                        To include special characters in the command 
+                        line, use the hexadecimal code for the character
+                        in 0xHH format (ex. 0x09 for tab). Internal
+                        CMD.exe commands should be preceded with
+                        "cmd /c".
+
+    /D    date          Selects files with a last modified date greater
+                        than or equal to (+), or less than or equal to
+                        (-), the specified date using the
+                        "MM/dd/yyyy" format; or selects files with a
+                        last modified date greater than or equal to (+)
+                        the current date plus "dd" days, or less than or
+                        equal to (-) the current date minus "dd" days. A
+                        valid "dd" number of days can be any number in
+                        the range of 0 - 32768.
+                        "+" is taken as default sign if not specified.
+
+    /?                  Displays this help message.
+
+Examples:
+    FORFILES /?
+    FORFILES  
+    FORFILES /P C:\WINDOWS /S /M DNS*.* 
+    FORFILES /S /M *.txt /C "cmd /c type @file | more"
+    FORFILES /P C:\ /S /M *.bat
+    FORFILES /D -30 /M *.exe
+             /C "cmd /c echo @path 0x09 was changed 30 days ago"
+    FORFILES /D 01/01/2001
+             /C "cmd /c echo @fname is new since Jan 1st 2001"
+    FORFILES /D +12/14/2026 /C "cmd /c echo @fname is new today"
+    FORFILES /M *.exe /D +1
+    FORFILES /S /M *.doc /C "cmd /c echo @fsize" 
+    FORFILES /M *.txt /C "cmd /c if @isdir==FALSE notepad.exe @file"
+
+==================== #17 at 00:26:34 (guest clock) -- Read the help. List the files in C:\Windows\Logs (and below) changed in the last 7 days -- step 2: the obvious /d -7 (wrong), then the date form.
+
+C:\Users\nonydemka>forfiles /p C:\Windows\Logs /s /d -7 /c "cmd /c if @isdir==FALSE echo @fdate @path"   | find /c /v "" 
+1
+
+C:\Users\nonydemka>forfiles /p C:\Windows\Logs /s /d +12/07/2026 /c "cmd /c if @isdir==FALSE echo @fdate @ftime @path" 
+
+12/13/2026 1:22:30 AM "C:\Windows\Logs\IsolationSession.log"
+12/14/2026 12:23:36 AM "C:\Windows\Logs\StorGroupPolicy.log"
+12/14/2026 12:26:15 AM "C:\Windows\Logs\CBS\CBS.log"
+12/12/2026 9:54:57 PM "C:\Windows\Logs\CBS\CbsPersist_20261212171633.log"
+12/12/2026 10:42:57 PM "C:\Windows\Logs\CBS\CbsPersist_20261212174618.log"
+12/12/2026 10:51:19 PM "C:\Windows\Logs\CBS\CbsPersist_20261212175732.log"
+12/12/2026 11:13:44 PM "C:\Windows\Logs\CBS\CbsPersist_20261212181825.log"
+12/12/2026 10:54:32 PM "C:\Windows\Logs\CBS\container.etl"
+... (107 more lines like these -- full list in session.txt) ...
+12/12/2026 11:58:13 PM "C:\Windows\Logs\WinREAgent\setupact.log"
+12/12/2026 11:24:48 PM "C:\Windows\Logs\WinREAgent\setuperr.log"
+
+==================== #19 at 00:27:15 (guest clock) -- Read the help. Mirror C:\dojo to C:\dojo-copy, skip *.txt files, and write a log file -- step 1: the help, filtered to the three switches.
+
+C:\Users\nonydemka>robocopy /?   | findstr /i /c:"/MIR " /c:"/XF " /c:"/LOG:" 
+               /MIR :: MIRror a directory tree (equivalent to /E plus /PURGE).
+ /XF file [file]... :: eXclude Files matching given names/paths/wildcards.
+          /LOG:file :: output status to LOG file (overwrite existing log).
+       Using /PURGE or /MIR on the root directory of the volume formerly caused 
+
+==================== #19 at 00:27:49 (guest clock) -- Read the help. Mirror C:\dojo to C:\dojo-copy, skip *.txt files, and write a log file -- step 2: the copy.
+
+C:\Users\nonydemka>echo keep me  1>C:\dojo\a\b\c\keep.dat 
+
+C:\Users\nonydemka>robocopy C:\dojo C:\dojo-copy /MIR /XF *.txt /LOG:C:\dojo-robocopy.log 
+
+ Log File : C:\dojo-robocopy.log
+
+C:\Users\nonydemka>echo robocopy exit code 1 
+robocopy exit code 1
+
+C:\Users\nonydemka>dir /s /b C:\dojo-copy 
+C:\dojo-copy\a
+C:\dojo-copy\a\b
+C:\dojo-copy\a\b\c
+C:\dojo-copy\a\b\c\keep.dat
+
+C:\Users\nonydemka>findstr /c:"Files :" /c:"Dirs :" C:\dojo-robocopy.log 
+    Files : *.*
+Exc Files : *.txt
+    Dirs :         4         4         0         0         0         0
+   Files :         2         1         1         0         0         0
+
+==================== #20 at 00:28:07 (guest clock) -- Check the protected system files without repairing them, and write what the result means. (Administrator)
+
+C:\Users\nonydemka>sfc /verifyonly 
+
+Beginning system scan.  This process will take some time.
+
+Beginning verification phase of system scan.
+Verification 0% complete. ... (progress line, 1% steps, trimmed) ... Verification 100% complete.
+
+Windows Resource Protection did not find any integrity violations.
+
+C:\Users\nonydemka>echo sfc exit code 0 
+sfc exit code 0
+

@@ -1,0 +1,505 @@
+# Lab 7 -- CLI dojo, osarch-win11 (Windows 11, build 26300), cmd.exe over SSH from the host laptop
+# Each block: challenge number, the guest clock when it started, the challenge text, then every
+# command exactly as typed (the cmd.exe echo "C:\Users\nonydemka>...") with its output.
+# cmd.exe adds "1>" to redirections in its echo: "date /t > f" is shown as "date /t  1>f".
+# Whole session, 14.12.2026, 00:22:23-00:33 guest clock.
+
+==================== #1 at 00:22:23 (guest clock) -- Print the full path of the folder you are in.
+
+C:\Users\nonydemka>cd
+C:\Users\nonydemka
+
+==================== #2 at 00:22:35 (guest clock) -- Create C:\dojo\a\b\c with one command.
+
+C:\Users\nonydemka>mkdir C:\dojo\a\b\c 
+
+C:\Users\nonydemka>dir /s /b C:\dojo 
+C:\dojo\a
+C:\dojo\a\b
+C:\dojo\a\b\c
+
+==================== #3 at 00:22:49 (guest clock) -- Write today's date into C:\dojo\info.txt.
+
+C:\Users\nonydemka>date /t  1>C:\dojo\info.txt 
+
+==================== #4 at 00:22:57 (guest clock) -- Add the computer name to the end of that file, then print the file.
+
+C:\Users\nonydemka>hostname  1>>C:\dojo\info.txt 
+
+C:\Users\nonydemka>type C:\dojo\info.txt 
+Mon 12/14/2026 
+DESKTOP-3CKTF0G
+
+==================== #5 at 00:23:05 (guest clock) -- Print your home folder and computer name from environment variables.
+
+C:\Users\nonydemka>echo C:\Users\nonydemka DESKTOP-3CKTF0G 
+C:\Users\nonydemka DESKTOP-3CKTF0G
+
+==================== #6 at 00:23:13 (guest clock) -- List every .exe in C:\Windows\System32 whose name starts with "net".
+
+C:\Users\nonydemka>dir /b C:\Windows\System32\net*.exe 
+net.exe
+net1.exe
+netbtugc.exe
+netcfg.exe
+NetCfgNotifyObjectHost.exe
+NetEvtFwdr.exe
+NetHost.exe
+netiougc.exe
+Netplwiz.exe
+netsh.exe
+NETSTAT.EXE
+
+==================== #7 at 00:23:24 (guest clock) -- Count the .dll files in System32 -- one number on the screen.
+
+C:\Users\nonydemka>dir /b C:\Windows\System32\*.dll   | find /c /v "" 
+3441
+
+==================== #8 at 00:23:36 (guest clock) -- Show only your IPv4 address and default gateway lines.
+
+C:\Users\nonydemka>ipconfig   | findstr "IPv4 Gateway" 
+   IPv4 Address. . . . . . . . . . . : 10.0.50.20
+   Default Gateway . . . . . . . . . : 10.0.50.1
+
+==================== #9 at 00:23:52 (guest clock) -- Show the MAC address of your network adapter.
+
+C:\Users\nonydemka>getmac
+
+Physical Address    Transport Name                                            
+=================== ==========================================================
+08-00-27-78-AD-E1   \Device\Tcpip_{7A7B960B-4297-4FD6-BEFA-E744AE3166E0}      
+
+==================== #10 at 00:24:04 (guest clock) -- Ping your default gateway exactly two times.
+
+C:\Users\nonydemka>ping -n 2 10.0.50.1 
+
+Pinging 10.0.50.1 with 32 bytes of data:
+Reply from 10.0.50.1: bytes=32 time<1ms TTL=255
+Reply from 10.0.50.1: bytes=32 time<1ms TTL=255
+
+Ping statistics for 10.0.50.1:
+    Packets: Sent = 2, Received = 2, Lost = 0 (0% loss),
+Approximate round trip times in milli-seconds:
+    Minimum = 0ms, Maximum = 0ms, Average = 0ms
+
+==================== #11 at 00:24:18 (guest clock) -- Find the IP address of ubuntu.com and which DNS server answered.
+
+C:\Users\nonydemka>nslookup ubuntu.com 
+Non-authoritative answer:
+Server:  UnKnown
+Address:  192.168.0.1
+
+Name:    ubuntu.com
+Addresses:  2620:2d:4000:1::27
+	  2620:2d:4000:1::28
+	  2620:2d:4000:1::26
+	  185.125.190.21
+	  185.125.190.29
+	  185.125.190.20
+
+
+==================== #12 at 00:24:29 (guest clock) -- Show the route to 8.8.8.8 without name lookups.
+
+C:\Users\nonydemka>tracert -d -h 12 -w 1000 8.8.8.8 
+
+Tracing route to 8.8.8.8 over a maximum of 12 hops
+
+  1    90 ms    90 ms    89 ms  8.8.8.8 
+
+Trace complete.
+
+==================== #13 at 00:24:46 (guest clock) -- Show which PID is listening on port 135.
+
+C:\Users\nonydemka>netstat -ano   | findstr :135 
+  TCP    0.0.0.0:135            0.0.0.0:0              LISTENING       392
+  TCP    [::]:135               [::]:0                 LISTENING       392
+
+==================== #14 at 00:24:59 (guest clock) -- Turn that PID into a program name -- one command.
+
+C:\Users\nonydemka>tasklist /fi "PID eq 392" 
+
+Image Name                     PID Session Name        Session#    Mem Usage
+========================= ======== ================ =========== ============
+svchost.exe                    392 Services                   0     13,700 K
+
+==================== #15 at 00:25:07 (guest clock) -- Start Notepad, then end it from the command line.
+
+C:\Users\nonydemka>start notepad 
+
+C:\Users\nonydemka>tasklist /fi "imagename eq notepad.exe" 
+
+Image Name                     PID Session Name        Session#    Mem Usage
+========================= ======== ================ =========== ============
+Notepad.exe                   3616 Services                   0      5,784 K
+
+C:\Users\nonydemka>taskkill /im notepad.exe 
+ERROR: The process "Notepad.exe" with PID 3616 could not be terminated.
+Reason: This process can only be terminated forcefully (with /F option).
+
+C:\Users\nonydemka>tasklist /fi "imagename eq notepad.exe" 
+
+Image Name                     PID Session Name        Session#    Mem Usage
+========================= ======== ================ =========== ============
+Notepad.exe                   3616 Services                   0     17,588 K
+Notepad.exe                   2632 Services                   0     16,768 K
+
+==================== #15 at 00:25:36 (guest clock) -- Start Notepad, then end it from the command line (second try, with /f).
+
+C:\Users\nonydemka>taskkill /f /im notepad.exe 
+ERROR: The process "notepad.exe" not found.
+
+C:\Users\nonydemka>tasklist /fi "imagename eq notepad.exe" 
+INFO: No tasks are running which match the specified criteria.
+
+==================== #16 at 00:25:45 (guest clock) -- List every svchost.exe with the services running inside it.
+
+C:\Users\nonydemka>tasklist /svc /fi "imagename eq svchost.exe" 
+
+Image Name                     PID Services                                    
+========================= ======== ============================================
+svchost.exe                    960 BrokerInfrastructure, DcomLaunch, PlugPlay, 
+                                   Power, SystemEventsBroker                   
+svchost.exe                    392 RpcEptMapper, RpcSs                         
+svchost.exe                      8 LSM                                         
+svchost.exe                   1112 BDESVC                                      
+svchost.exe                   1120 CryptSvc                                    
+svchost.exe                   1232 NcbService                                  
+svchost.exe                   1244 lmhosts                                     
+svchost.exe                   1252 TimeBrokerSvc                               
+svchost.exe                   1328 AppIDSvc                                    
+svchost.exe                   1392 CoreMessagingRegistrar                      
+svchost.exe                   1432 nsi                                         
+svchost.exe                   1548 netprofm                                    
+svchost.exe                   1576 EventLog                                    
+svchost.exe                   1628 ProfSvc                                     
+svchost.exe                   1648 gpsvc                                       
+svchost.exe                   1664 SysMain                                     
+svchost.exe                   1676 EventSystem                                 
+svchost.exe                   1696 Themes                                      
+svchost.exe                   1812 DispBrokerDesktopSvc                        
+svchost.exe                   1888 SENS                                        
+svchost.exe                   1944 AudioEndpointBuilder                        
+svchost.exe                   1964 UserManager                                 
+svchost.exe                   2016 Schedule                                    
+svchost.exe                   1304 FontCache                                   
+svchost.exe                   2060 Dnscache                                    
+svchost.exe                   2208 Audiosrv                                    
+svchost.exe                   2352 TextInputManagementService                  
+svchost.exe                   2404 Dhcp                                        
+svchost.exe                   2488 DusmSvc                                     
+svchost.exe                   2584 WinHttpAutoProxySvc                         
+svchost.exe                   2696 Wcmsvc                                      
+svchost.exe                   2724 ShellHWDetection                            
+svchost.exe                   2776 RmSvc                                       
+svchost.exe                   2992 BFE, mpssvc                                 
+svchost.exe                   3012 LanmanWorkstation                           
+svchost.exe                   2612 DiagTrack                                   
+svchost.exe                   2348 StateRepository                             
+svchost.exe                    712 DPS                                         
+svchost.exe                   3076 iphlpsvc                                    
+svchost.exe                   3148 LanmanServer                                
+svchost.exe                   3192 Winmgmt                                     
+svchost.exe                   3220 TrkWks                                      
+svchost.exe                   3248 WpnService                                  
+svchost.exe                   3804 camsvc                                      
+svchost.exe                   3812 AppXSvc                                     
+svchost.exe                   4060 WSAIFabricSvc                               
+svchost.exe                   2508 CDPSvc                                      
+svchost.exe                   4256 DoSvc                                       
+svchost.exe                   1196 InventorySvc                                
+svchost.exe                   3040 PcaSvc                                      
+svchost.exe                   1840 StorSvc                                     
+svchost.exe                   4752 UsoSvc                                      
+svchost.exe                   3832 ClipSVC                                     
+svchost.exe                   2440 whesvc                                      
+svchost.exe                   1216 wscsvc                                      
+svchost.exe                   2272 wuauserv                                    
+svchost.exe                   5016 Appinfo                                     
+svchost.exe                   1280 WerSvc                                      
+svchost.exe                   4556 wlidsvc                                     
+svchost.exe                   4584 WaaSMedicSvc                                
+
+==================== #15 at 00:26:00 (guest clock) -- Start Notepad, then end it from the command line (third try: start and kill in one session).
+
+C:\Users\nonydemka>start notepad 
+
+C:\Users\nonydemka>timeout /t 2 /nobreak  1>nul 
+ERROR: Input redirection is not supported, exiting the process immediately.
+
+C:\Users\nonydemka>tasklist /fi "imagename eq notepad.exe" 
+
+Image Name                     PID Session Name        Session#    Mem Usage
+========================= ======== ================ =========== ============
+Notepad.exe                   4072 Services                   0     17,680 K
+Notepad.exe                   3916 Services                   0     46,668 K
+
+C:\Users\nonydemka>taskkill /f /im notepad.exe 
+SUCCESS: The process "Notepad.exe" with PID 4072 has been terminated.
+SUCCESS: The process "Notepad.exe" with PID 3916 has been terminated.
+SUCCESS: The process "Notepad.exe" with PID 1496 has been terminated.
+
+C:\Users\nonydemka>tasklist /fi "imagename eq notepad.exe" 
+
+Image Name                     PID Session Name        Session#    Mem Usage
+========================= ======== ================ =========== ============
+Notepad.exe                   1496 Services                   0         32 K
+
+==================== #17 at 00:26:16 (guest clock) -- Read the help. List the files in C:\Windows\Logs (and below) changed in the last 7 days -- step 1: the help page.
+
+C:\Users\nonydemka>forfiles /? 
+
+FORFILES [/P pathname] [/M searchmask] [/S]
+         [/C command] [/D [+ | -] {MM/dd/yyyy | dd}]
+
+Description:
+    Selects a file (or set of files) and executes a 
+    command on that file. This is helpful for batch jobs.
+
+Parameter List:
+    /P    pathname      Indicates the path to start searching.
+                        The default folder is the current working
+                        directory (.).
+
+    /M    searchmask    Searches files according to a searchmask.
+                        The default searchmask is '*' .
+
+    /S                  Instructs forfiles to recurse into
+                        subdirectories. Like "DIR /S".
+
+    /C    command       Indicates the command to execute for each file.
+                        Command strings should be wrapped in double
+                        quotes. 
+
+                        The default command is "cmd /c echo @file".
+
+                        The following variables can be used in the
+                        command string:
+                        @file    - returns the name of the file.
+                        @fname   - returns the file name without
+                                   extension.
+                        @ext     - returns only the extension of the
+                                   file.
+                        @path    - returns the full path of the file.
+                        @relpath - returns the relative path of the
+                                   file.
+                        @isdir   - returns "TRUE" if a file type is
+                                   a directory, and "FALSE" for files.
+                        @fsize   - returns the size of the file in
+                                   bytes.
+                        @fdate   - returns the last modified date of the
+                                   file.
+                        @ftime   - returns the last modified time of the
+                                   file.
+
+                        To include special characters in the command 
+                        line, use the hexadecimal code for the character
+                        in 0xHH format (ex. 0x09 for tab). Internal
+                        CMD.exe commands should be preceded with
+                        "cmd /c".
+
+    /D    date          Selects files with a last modified date greater
+                        than or equal to (+), or less than or equal to
+                        (-), the specified date using the
+                        "MM/dd/yyyy" format; or selects files with a
+                        last modified date greater than or equal to (+)
+                        the current date plus "dd" days, or less than or
+                        equal to (-) the current date minus "dd" days. A
+                        valid "dd" number of days can be any number in
+                        the range of 0 - 32768.
+                        "+" is taken as default sign if not specified.
+
+    /?                  Displays this help message.
+
+Examples:
+    FORFILES /?
+    FORFILES  
+    FORFILES /P C:\WINDOWS /S /M DNS*.* 
+    FORFILES /S /M *.txt /C "cmd /c type @file | more"
+    FORFILES /P C:\ /S /M *.bat
+    FORFILES /D -30 /M *.exe
+             /C "cmd /c echo @path 0x09 was changed 30 days ago"
+    FORFILES /D 01/01/2001
+             /C "cmd /c echo @fname is new since Jan 1st 2001"
+    FORFILES /D +12/14/2026 /C "cmd /c echo @fname is new today"
+    FORFILES /M *.exe /D +1
+    FORFILES /S /M *.doc /C "cmd /c echo @fsize" 
+    FORFILES /M *.txt /C "cmd /c if @isdir==FALSE notepad.exe @file"
+
+==================== #17 at 00:26:34 (guest clock) -- Read the help. List the files in C:\Windows\Logs (and below) changed in the last 7 days -- step 2: the obvious /d -7 (wrong), then the date form.
+
+C:\Users\nonydemka>forfiles /p C:\Windows\Logs /s /d -7 /c "cmd /c if @isdir==FALSE echo @fdate @path"   | find /c /v "" 
+1
+
+C:\Users\nonydemka>forfiles /p C:\Windows\Logs /s /d +12/07/2026 /c "cmd /c if @isdir==FALSE echo @fdate @ftime @path" 
+
+12/13/2026 1:22:30 AM "C:\Windows\Logs\IsolationSession.log"
+12/14/2026 12:23:36 AM "C:\Windows\Logs\StorGroupPolicy.log"
+12/14/2026 12:26:15 AM "C:\Windows\Logs\CBS\CBS.log"
+12/12/2026 9:54:57 PM "C:\Windows\Logs\CBS\CbsPersist_20261212171633.log"
+12/12/2026 10:42:57 PM "C:\Windows\Logs\CBS\CbsPersist_20261212174618.log"
+12/12/2026 10:51:19 PM "C:\Windows\Logs\CBS\CbsPersist_20261212175732.log"
+12/12/2026 11:13:44 PM "C:\Windows\Logs\CBS\CbsPersist_20261212181825.log"
+12/12/2026 10:54:32 PM "C:\Windows\Logs\CBS\container.etl"
+12/14/2026 12:22:30 AM "C:\Windows\Logs\DISM\dism.log"
+12/13/2026 10:09:43 AM "C:\Windows\Logs\MeasuredBoot\0000000001-0000000000.log"
+12/12/2026 9:15:21 PM "C:\Windows\Logs\MeasuredBoot\0000000002-0000000000.json"
+12/13/2026 10:13:34 AM "C:\Windows\Logs\MeasuredBoot\0000000002-0000000000.log"
+12/12/2026 9:22:09 PM "C:\Windows\Logs\MeasuredBoot\0000000003-0000000000.json"
+12/12/2026 9:21:24 PM "C:\Windows\Logs\MeasuredBoot\0000000003-0000000000.log"
+12/12/2026 9:49:08 PM "C:\Windows\Logs\MeasuredBoot\0000000004-0000000000.json"
+12/12/2026 9:48:48 PM "C:\Windows\Logs\MeasuredBoot\0000000004-0000000000.log"
+12/12/2026 9:59:48 PM "C:\Windows\Logs\MeasuredBoot\0000000005-0000000000.json"
+12/12/2026 9:59:28 PM "C:\Windows\Logs\MeasuredBoot\0000000005-0000000000.log"
+12/12/2026 10:07:11 PM "C:\Windows\Logs\MeasuredBoot\0000000006-0000000000.json"
+12/12/2026 10:06:50 PM "C:\Windows\Logs\MeasuredBoot\0000000006-0000000000.log"
+12/12/2026 10:44:24 PM "C:\Windows\Logs\MeasuredBoot\0000000007-0000000000.json"
+12/12/2026 10:43:48 PM "C:\Windows\Logs\MeasuredBoot\0000000007-0000000000.log"
+12/12/2026 11:23:19 PM "C:\Windows\Logs\MeasuredBoot\0000000008-0000000000.json"
+12/12/2026 11:22:34 PM "C:\Windows\Logs\MeasuredBoot\0000000008-0000000000.log"
+12/12/2026 11:25:52 PM "C:\Windows\Logs\MeasuredBoot\0000000009-0000000000.json"
+12/12/2026 11:25:25 PM "C:\Windows\Logs\MeasuredBoot\0000000009-0000000000.log"
+12/14/2026 12:22:10 AM "C:\Windows\Logs\MeasuredBoot\0000000010-0000000000.json"
+12/14/2026 12:21:25 AM "C:\Windows\Logs\MeasuredBoot\0000000010-0000000000.log"
+12/12/2026 11:58:48 PM "C:\Windows\Logs\MoSetup\ActionList.xml"
+12/13/2026 9:49:16 AM "C:\Windows\Logs\MoSetup\BlueBox.log"
+12/12/2026 11:58:47 PM "C:\Windows\Logs\MoSetup\DeviceInventory.xml"
+12/12/2026 11:06:02 PM "C:\Windows\Logs\MoSetup\PFL_Package_for_RollupFix~~amd64~~26100.10251.1.1.xml"
+12/14/2026 12:24:09 AM "C:\Windows\Logs\MoSetup\UpdateAgent.log"
+12/12/2026 9:52:56 PM "C:\Windows\Logs\MoSetup\UpdateAgent.Old.log"
+12/13/2026 12:16:52 AM "C:\Windows\Logs\NetSetup\service.0.etl"
+12/13/2026 12:30:44 AM "C:\Windows\Logs\PITR\PITR.log"
+12/13/2026 12:30:44 AM "C:\Windows\Logs\PITR\PointInTimeRestore.etl"
+12/12/2026 9:16:51 PM "C:\Windows\Logs\waasmedic\waasmedic.20261212_161551_439.etl"
+12/12/2026 9:21:11 PM "C:\Windows\Logs\waasmedic\waasmedic.20261212_162103_802.etl"
+12/12/2026 9:28:14 PM "C:\Windows\Logs\waasmedic\waasmedic.20261212_162341_216.etl"
+12/12/2026 9:29:20 PM "C:\Windows\Logs\waasmedic\waasmedic.20261212_162819_490.etl"
+12/12/2026 9:34:46 PM "C:\Windows\Logs\waasmedic\waasmedic.20261212_163252_257.etl"
+12/12/2026 9:43:38 PM "C:\Windows\Logs\waasmedic\waasmedic.20261212_164238_702.etl"
+12/12/2026 9:52:05 PM "C:\Windows\Logs\waasmedic\waasmedic.20261212_165101_847.etl"
+12/12/2026 10:03:00 PM "C:\Windows\Logs\waasmedic\waasmedic.20261212_170205_394.etl"
+12/12/2026 10:10:17 PM "C:\Windows\Logs\waasmedic\waasmedic.20261212_170912_338.etl"
+12/12/2026 10:47:07 PM "C:\Windows\Logs\waasmedic\waasmedic.20261212_174603_753.etl"
+12/12/2026 11:03:41 PM "C:\Windows\Logs\waasmedic\waasmedic.20261212_180241_332.etl"
+12/12/2026 11:58:42 PM "C:\Windows\Logs\waasmedic\waasmedic.20261212_182808_218.etl"
+12/13/2026 12:07:50 AM "C:\Windows\Logs\waasmedic\waasmedic.20261212_190650_190.etl"
+12/13/2026 12:09:01 AM "C:\Windows\Logs\waasmedic\waasmedic.20261212_190801_682.etl"
+12/13/2026 12:10:03 AM "C:\Windows\Logs\waasmedic\waasmedic.20261212_190903_406.etl"
+12/13/2026 12:11:10 AM "C:\Windows\Logs\waasmedic\waasmedic.20261212_191010_452.etl"
+12/13/2026 12:12:47 AM "C:\Windows\Logs\waasmedic\waasmedic.20261212_191147_720.etl"
+12/13/2026 12:14:30 AM "C:\Windows\Logs\waasmedic\waasmedic.20261212_191330_467.etl"
+12/13/2026 12:15:39 AM "C:\Windows\Logs\waasmedic\waasmedic.20261212_191439_091.etl"
+12/13/2026 12:19:13 AM "C:\Windows\Logs\waasmedic\waasmedic.20261212_191813_272.etl"
+12/13/2026 12:21:02 AM "C:\Windows\Logs\waasmedic\waasmedic.20261212_192002_555.etl"
+12/13/2026 12:41:16 AM "C:\Windows\Logs\waasmedic\waasmedic.20261212_194016_767.etl"
+12/13/2026 12:56:40 AM "C:\Windows\Logs\waasmedic\waasmedic.20261212_195540_790.etl"
+12/13/2026 1:06:57 AM "C:\Windows\Logs\waasmedic\waasmedic.20261212_200557_136.etl"
+12/13/2026 1:21:34 AM "C:\Windows\Logs\waasmedic\waasmedic.20261212_202034_454.etl"
+12/13/2026 1:28:37 AM "C:\Windows\Logs\waasmedic\waasmedic.20261212_202737_710.etl"
+12/13/2026 1:31:38 AM "C:\Windows\Logs\waasmedic\waasmedic.20261212_203038_666.etl"
+12/13/2026 1:41:18 AM "C:\Windows\Logs\waasmedic\waasmedic.20261212_204018_253.etl"
+12/13/2026 2:16:46 AM "C:\Windows\Logs\waasmedic\waasmedic.20261212_211546_120.etl"
+12/13/2026 2:30:26 AM "C:\Windows\Logs\waasmedic\waasmedic.20261212_212926_371.etl"
+12/13/2026 2:41:19 AM "C:\Windows\Logs\waasmedic\waasmedic.20261212_214019_714.etl"
+12/13/2026 3:41:19 AM "C:\Windows\Logs\waasmedic\waasmedic.20261212_224019_391.etl"
+12/13/2026 3:46:32 AM "C:\Windows\Logs\waasmedic\waasmedic.20261212_224532_026.etl"
+12/14/2026 12:25:03 AM "C:\Windows\Logs\waasmedic\waasmedic.20261213_192403_924.etl"
+12/14/2026 12:25:42 AM "C:\Windows\Logs\waasmedic\waasmedic.20261213_192542_493.etl"
+12/12/2026 10:42:57 PM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.220915.142.10.etl"
+12/12/2026 10:12:51 PM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.220915.142.3.etl"
+12/12/2026 10:13:15 PM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.220915.142.4.etl"
+12/12/2026 10:14:40 PM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.220915.142.5.etl"
+12/12/2026 10:15:30 PM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.220915.142.6.etl"
+12/12/2026 10:15:49 PM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.220915.142.7.etl"
+12/12/2026 10:16:04 PM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.220915.142.8.etl"
+12/12/2026 10:18:13 PM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.220915.142.9.etl"
+12/12/2026 10:59:34 PM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.224606.301.1.etl"
+12/12/2026 11:18:29 PM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.224606.301.2.etl"
+12/12/2026 11:44:00 PM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.233453.177.1.etl"
+12/12/2026 11:57:44 PM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.233453.177.10.etl"
+12/12/2026 11:59:02 PM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.233453.177.11.etl"
+12/12/2026 11:59:41 PM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.233453.177.12.etl"
+12/13/2026 12:00:46 AM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.233453.177.13.etl"
+12/13/2026 12:02:35 AM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.233453.177.14.etl"
+12/13/2026 12:03:19 AM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.233453.177.15.etl"
+12/13/2026 12:04:21 AM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.233453.177.16.etl"
+12/13/2026 12:05:33 AM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.233453.177.17.etl"
+12/13/2026 12:06:42 AM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.233453.177.18.etl"
+12/13/2026 12:07:43 AM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.233453.177.19.etl"
+12/12/2026 11:44:19 PM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.233453.177.2.etl"
+12/13/2026 12:08:19 AM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.233453.177.20.etl"
+12/13/2026 12:08:48 AM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.233453.177.21.etl"
+12/13/2026 12:09:10 AM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.233453.177.22.etl"
+12/13/2026 12:09:36 AM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.233453.177.23.etl"
+12/13/2026 12:10:05 AM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.233453.177.24.etl"
+12/13/2026 12:10:33 AM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.233453.177.25.etl"
+12/13/2026 12:13:40 AM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.233453.177.26.etl"
+12/13/2026 12:14:10 AM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.233453.177.27.etl"
+12/13/2026 12:14:42 AM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.233453.177.28.etl"
+12/13/2026 12:24:59 AM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.233453.177.29.etl"
+12/12/2026 11:44:32 PM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.233453.177.3.etl"
+12/12/2026 11:44:50 PM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.233453.177.4.etl"
+12/12/2026 11:45:10 PM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.233453.177.5.etl"
+12/12/2026 11:46:07 PM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.233453.177.6.etl"
+12/12/2026 11:46:29 PM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.233453.177.7.etl"
+12/12/2026 11:46:38 PM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.233453.177.8.etl"
+12/12/2026 11:46:49 PM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261212.233453.177.9.etl"
+12/13/2026 12:41:06 AM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261213.002606.278.1.etl"
+12/14/2026 12:26:23 AM "C:\Windows\Logs\WindowsUpdate\WindowsUpdate.20261214.002405.687.1.etl"
+12/12/2026 11:58:13 PM "C:\Windows\Logs\WinREAgent\diagerr.xml"
+12/12/2026 11:58:16 PM "C:\Windows\Logs\WinREAgent\diagwrn.xml"
+12/12/2026 11:58:13 PM "C:\Windows\Logs\WinREAgent\setupact.log"
+12/12/2026 11:24:48 PM "C:\Windows\Logs\WinREAgent\setuperr.log"
+
+==================== #18 at 00:26:57 (guest clock) -- Show when this machine last booted -- one line only. (Administrator)
+
+C:\Users\nonydemka>net session   1>nul 2>&1  && echo running elevated (net session works only for administrators) 
+running elevated (net session works only for administrators)
+
+C:\Users\nonydemka>systeminfo   | findstr /c:"System Boot Time" 
+System Boot Time:              12/14/2026, 12:21:03 AM
+
+==================== #19 at 00:27:15 (guest clock) -- Read the help. Mirror C:\dojo to C:\dojo-copy, skip *.txt files, and write a log file -- step 1: the help, filtered to the three switches.
+
+C:\Users\nonydemka>robocopy /?   | findstr /i /c:"/MIR " /c:"/XF " /c:"/LOG:" 
+               /MIR :: MIRror a directory tree (equivalent to /E plus /PURGE).
+ /XF file [file]... :: eXclude Files matching given names/paths/wildcards.
+          /LOG:file :: output status to LOG file (overwrite existing log).
+       Using /PURGE or /MIR on the root directory of the volume formerly caused 
+
+==================== #19 at 00:27:49 (guest clock) -- Read the help. Mirror C:\dojo to C:\dojo-copy, skip *.txt files, and write a log file -- step 2: the copy.
+
+C:\Users\nonydemka>echo keep me  1>C:\dojo\a\b\c\keep.dat 
+
+C:\Users\nonydemka>robocopy C:\dojo C:\dojo-copy /MIR /XF *.txt /LOG:C:\dojo-robocopy.log 
+
+ Log File : C:\dojo-robocopy.log
+
+C:\Users\nonydemka>echo robocopy exit code 1 
+robocopy exit code 1
+
+C:\Users\nonydemka>dir /s /b C:\dojo-copy 
+C:\dojo-copy\a
+C:\dojo-copy\a\b
+C:\dojo-copy\a\b\c
+C:\dojo-copy\a\b\c\keep.dat
+
+C:\Users\nonydemka>findstr /c:"Files :" /c:"Dirs :" C:\dojo-robocopy.log 
+    Files : *.*
+Exc Files : *.txt
+    Dirs :         4         4         0         0         0         0
+   Files :         2         1         1         0         0         0
+
+==================== #20 at 00:28:07 (guest clock) -- Check the protected system files without repairing them, and write what the result means. (Administrator)
+
+C:\Users\nonydemka>sfc /verifyonly 
+
+Beginning system scan.  This process will take some time.
+
+Beginning verification phase of system scan.
+Verification 0% complete. ... (progress line, 1% steps, trimmed) ... Verification 100% complete.
+
+Windows Resource Protection did not find any integrity violations.
+
+C:\Users\nonydemka>echo sfc exit code 0 
+sfc exit code 0
+
